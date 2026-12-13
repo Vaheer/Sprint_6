@@ -41,3 +41,7 @@ class BasePage:
     def wait_for_url_contains(self, expected_url):
         self.wait.until(EC.url_contains(expected_url))
         return self.driver.current_url
+
+    @allure.step("Получить текущий URL страницы")
+    def get_current_url(self):
+        return self.driver.current_url

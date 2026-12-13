@@ -4,10 +4,9 @@ from pages.main_page import MainPage
 from pages.order_page import OrderPage
 from urls import BASE_URL, DZEN_URL
 
-
 ORDER_DATA = [
     (
-        "top",
+        MainPage.click_order_button_top,
         "Олеся",
         "Зубарь",
         "Москва, ул. Тверская, д. 1",
@@ -18,8 +17,8 @@ ORDER_DATA = [
         "black",
         "Позвонить за 15 минут"
     ),
-   (
-        "bottom",
+    (
+        MainPage.click_order_button_bottom,
         "Иван",
         "Петров",
         "Москва, ул. Арбат, д. 10",
@@ -35,23 +34,20 @@ ORDER_DATA = [
 
 @allure.feature("Заказ самоката и навигация по логотипам")
 class TestOrderFlow:
-    @allure.title("Позитивный сценарий заказа самоката (точка входа: {entry_point})")
+
+    @allure.title("Позитивный сценарий заказа самоката")
     @pytest.mark.parametrize(
-        "entry_point, name, surname, address, metro, phone, day, period, color, comment",
+        "order_button_method, name, surname, address, metro, phone, day, period, color, comment",
         ORDER_DATA
     )
     def test_create_order_success(
-        self, driver, entry_point, name, surname, address, metro, phone, day, period, color, comment
+        self, driver, order_button_method, name, surname, address, metro, phone, day, period, color, comment
     ):
         main_page = MainPage(driver)
         order_page = OrderPage(driver)
 
         main_page.accept_cookies()
-
-        if entry_point == "top":
-            main_page.click_order_button_top()
-        else:
-            main_page.click_order_button_bottom()
+        order_button_method(main_page)
 
         order_page.fill_customer_info(name, surname, address, metro, phone)
         order_page.fill_rent_info(day, period, color, comment)
@@ -66,7 +62,7 @@ class TestOrderFlow:
         main_page.click_order_button_top()
         main_page.click_scooter_logo()
 
-        assert driver.current_url == BASE_URL
+        assert main_page.get_current_url() == BASE_URL
 
     @allure.title("Открытие главной страницы Дзена в новом окне при клике на логотип 'Яндекс'")
     def test_click_yandex_logo_opens_dzen(self, driver):
